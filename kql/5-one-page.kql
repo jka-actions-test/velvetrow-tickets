@@ -1,0 +1,6 @@
+// One slow page, from start to end.
+let id = toscalar(requests | where timestamp > ago(60m) and cloud_RoleName == "shop" and name startswith "GET /show" | top 1 by duration desc | project operation_Id);
+union requests, dependencies
+| where operation_Id == id
+| project timestamp, kind = itemType, service = cloud_RoleName, what = name, ms = round(duration)
+| order by timestamp asc
