@@ -2,5 +2,5 @@
 let id = toscalar(requests | where timestamp > ago(60m) and cloud_RoleName == "shop" and url has "/show/" | top 1 by duration desc | project operation_Id);
 union requests, dependencies
 | where operation_Id == id
-| project timestamp, kind = itemType, service = cloud_RoleName, what = name, ms = round(duration)
+| project timestamp, what = strcat(itemType, " ", cloud_RoleName), path = tostring(parse_url(coalesce(url, data)).Path), ms = round(duration)
 | order by timestamp asc
