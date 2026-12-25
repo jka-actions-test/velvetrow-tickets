@@ -9,7 +9,7 @@ const ask = (q) => { const t = JSON.parse(az('rest', '--method', 'post', '--reso
 
 if (process.env.INSIGHTS_APP_ID) {
   const plan = JSON.parse(readFileSync(new URL('./plan.json', import.meta.url), 'utf8'));
-  const [now] = ask(`requests | where timestamp > ago(5m) and cloud_RoleName == "${plan.watch}" and name startswith "GET /show" | summarize p95 = round(percentile(duration, 95)), pages = count()`);
+  const [now] = ask(`requests | where timestamp > ago(5m) and cloud_RoleName == "${plan.watch}" and url has "/show/" | summarize p95 = round(percentile(duration, 95)), pages = count()`);
   const load = ask('requests | where timestamp > ago(5m) | summarize per_minute = round(count() / 5.0) by service = cloud_RoleName');
   console.log(`RESPONDER sees: ${plan.watch} p95 ${now.p95} ms · ${load.map((r) => `${r.service} ${r.per_minute}/min`).join(' · ')}`);
   if (!(now.p95 > plan.slow_ms)) { console.log('RESPONDER: nothing to do'); process.exit(0); }

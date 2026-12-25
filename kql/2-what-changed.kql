@@ -1,5 +1,5 @@
 // What changed? The same pages, by release.
 requests
-| where timestamp > ago(60m) and cloud_RoleName == "shop" and name startswith "GET /show"
-| summarize pages = count(), p95_ms = round(percentile(duration, 95)), first = min(timestamp), last = max(timestamp) by release = application_Version
-| order by first asc
+| where timestamp > ago(60m) and cloud_RoleName == "shop" and url has "/show/"
+| summarize pages = count(), p95_ms = round(percentile(duration, 95)), since = min(timestamp), until = max(timestamp) by release = application_Version
+| order by since asc
